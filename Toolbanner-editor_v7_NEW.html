@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Banner Config Editor v7</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #0f0f13;
+  color: #e0e0e0;
+  font-family: 'Segoe UI', sans-serif;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ── */
+#sidebar {
+  width: 360px; min-width: 360px;
+  background: #17171f;
+  border-right: 1px solid #2a2a3a;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+#sidebar-header {
+  padding: 14px 18px;
+  background: #1e1e2a;
+  border-bottom: 1px solid #2a2a3a;
+  display: flex; align-items: center; gap: 8px;
+}
+#sidebar-header h1 { font-size: 13px; font-weight: 700; color: #fff; }
+#sidebar-header span {
+  font-size: 10px; color: #888;
+  background: #2a2a3a; padding: 2px 8px; border-radius: 20px;
+  margin-left: auto;
+}
+#sidebar-scroll { flex: 1; overflow-y: auto; padding: 10px; }
+#sidebar-scroll::-webkit-scrollbar { width: 4px; }
+#sidebar-scroll::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+
+/* ── SECTION ── */
+.section { margin-bottom: 8px; border: 1px solid #2a2a3a; border-radius: 8px; overflow: hidden; }
+.section-header {
+  display: flex; align-items: center;
+  padding: 9px 12px; background: #1e1e2a;
+  cursor: pointer; user-select: none;
+  font-size: 11px; font-weight: 600;
+  color: #aaa; letter-spacing: 0.6px; text-transform: uppercase;
+}
+.section-header:hover { background: #252535; }
+.section-header .title { flex: 1; }
+.section-header .arrow { font-size: 10px; color: #555; transition: transform 0.2s; }
+.section-header.open .arrow { transform: rotate(90deg); }
+.section-body { display: none; padding: 10px; background: #17171f; }
+.section-body.open { display: block; }
+.section.text-el { border-color: #3a2a5a; }
+.section.text-el .section-header { background: #1e1a2e; }
+
+/* ── FIELDS ── */
+.field { margin-bottom: 8px; }
+.field label { display: block; font-size: 10px; color: #555; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 3px; }
+.field input[type=text],
+.field input[type=number],
+.field select {
+  width: 100%; background: #0f0f13; border: 1px solid #2a2a3a;
+  color: #e0e0e0; padding: 6px 9px; border-radius: 6px;
+  font-size: 12px; outline: none; transition: border 0.15s;
+}
+.field input:focus, .field select:focus { border-color: #7c6fef; }
+.field-row { display: flex; gap: 6px; }
+.field-row .field { flex: 1; }
+.color-row { display: flex; align-items: center; gap: 6px; }
+.color-row input[type=color] {
+  width: 32px; height: 28px; border: 1px solid #2a2a3a;
+  background: #0f0f13; border-radius: 5px; cursor: pointer; padding: 2px;
+}
+.color-row input[type=text] { flex: 1; }
+
+/* font field with load button */
+.font-row { display: flex; gap: 6px; align-items: flex-end; }
+.font-row .field { flex: 1; margin-bottom: 0; }
+.font-load-btn {
+  padding: 6px 10px; background: #2a2a3a; border: none;
+  border-radius: 6px; color: #aaa; font-size: 10px;
+  cursor: pointer; white-space: nowrap; transition: all 0.15s;
+  height: 30px;
+}
+.font-load-btn:hover { background: #7c6fef; color: #fff; }
+.font-load-btn.loading { background: #3a3a2a; color: #aa9; cursor: wait; }
+.font-load-btn.ok { background: #1a3a2a; color: #5f5; }
+.font-load-btn.err { background: #3a1a1a; color: #f55; }
+
+/* bold / italic toggle */
+.style-row { display: flex; gap: 6px; }
+.style-btn {
+  flex: 1; padding: 5px 0; background: #1e1e2a; border: 1px solid #2a2a3a;
+  border-radius: 6px; color: #555; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.15s; user-select: none;
+}
+.style-btn:hover { border-color: #7c6fef; color: #aaa; }
+.style-btn.active { background: #2e2060; border-color: #7c6fef; color: #fff; }
+
+/* avatar shape */
+.shape-row { display: flex; gap: 6px; }
+.shape-btn {
+  flex: 1; padding: 5px 0; background: #1e1e2a; border: 1px solid #2a2a3a;
+  border-radius: 6px; color: #555; font-size: 10px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s; user-select: none; text-align: center;
+}
+.shape-btn:hover { border-color: #7c6fef; color: #aaa; }
+.shape-btn.active { background: #2e2060; border-color: #7c6fef; color: #fff; }
+
+/* model key row */
+.model-key-row {
+  display: flex; gap: 6px;
+  background: #0d0d18; border: 1px solid #2a2a4a;
+  border-radius: 6px; padding: 7px 9px; margin-bottom: 8px;
+  align-items: center;
+}
+.model-key-row .mk-label { font-size: 10px; color: #7c6fef; white-space: nowrap; }
+.model-key-row input {
+  flex: 1; background: transparent; border: none;
+  color: #a090ff; font-size: 11px; font-family: 'Consolas', monospace;
+  outline: none;
+}
+.model-key-row .mk-sep { color: #444; font-size: 13px; }
+
+/* ── BUTTONS ── */
+.btn { padding: 6px 11px; border: none; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+.btn-red { background: #c0392b; color: #fff; font-size: 9px; padding: 2px 7px; }
+.btn-red:hover { background: #a93226; }
+.btn:active { transform: scale(0.97); }
+
+/* ── ADD TEXT BAR ── */
+#add-text-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px; background: #13131a;
+  border: 1px dashed #2a2a4a; border-radius: 8px;
+  margin-bottom: 8px; cursor: pointer; transition: border-color 0.2s;
+}
+#add-text-bar:hover { border-color: #7c6fef; }
+#add-text-bar span { font-size: 11px; color: #666; }
+#add-text-bar .plus { font-size: 18px; color: #7c6fef; line-height: 1; }
+
+/* ── BG ── */
+#bg-upload-area {
+  border: 2px dashed #2a2a3a; border-radius: 8px;
+  padding: 14px; text-align: center; cursor: pointer;
+  transition: border-color 0.2s; margin-bottom: 8px;
+}
+#bg-upload-area:hover { border-color: #7c6fef; }
+#bg-upload-area p { font-size: 10px; color: #555; margin-top: 3px; }
+#bg-upload-area strong { font-size: 11px; color: #777; }
+#bg-size-badge { display: inline-block; font-size: 10px; color: #7c6fef; background: #1a1a2f; padding: 3px 8px; border-radius: 4px; margin-top: 6px; }
+#avatar-upload-area {
+  border: 2px dashed #3a2a2a; border-radius: 8px;
+  padding: 12px; text-align: center; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s; margin-bottom: 8px;
+  background: #13131a;
+}
+#avatar-upload-area:hover { border-color: #ff5050; background: #181820; }
+#avatar-upload-area p { font-size: 10px; color: #555; margin-top: 3px; }
+#avatar-upload-area strong { font-size: 11px; color: #aaa; }
+#avatar-img-status {
+  display: inline-block; font-size: 10px; color: #ff8080;
+  background: #241616; padding: 3px 8px; border-radius: 4px; margin-bottom: 8px;
+}
+
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: #101018; border: 1px solid #2a2a3a; border-radius: 7px;
+  padding: 7px 9px; margin-bottom: 8px;
+}
+.toggle-row label {
+  margin: 0; color: #777; font-size: 10px; letter-spacing: 0.5px;
+  text-transform: uppercase; cursor: pointer;
+}
+.toggle-row input[type=checkbox] {
+  width: 34px; height: 18px; appearance: none; -webkit-appearance: none;
+  background: #2a2a3a; border: 1px solid #3a3a4a; border-radius: 99px;
+  position: relative; cursor: pointer; outline: none; transition: all 0.15s;
+}
+.toggle-row input[type=checkbox]::before {
+  content: ''; position: absolute; width: 14px; height: 14px;
+  top: 1px; left: 1px; border-radius: 50%; background: #777;
+  transition: all 0.15s;
+}
+.toggle-row input[type=checkbox]:checked {
+  background: #3a1a1a; border-color: #ff5050;
+}
+.toggle-row input[type=checkbox]:checked::before {
+  left: 17px; background: #ff8080;
+}
+
+/* font status panel */
+#font-status-panel {
+  background: #0d0d18; border: 1px solid #2a2a4a;
+  border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;
+  font-size: 10px;
+}
+#font-status-panel .fsp-title { color: #555; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+#font-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.font-tag {
+  padding: 2px 8px; border-radius: 10px;
+  font-size: 10px; background: #1e1e2e; color: #666;
+  border: 1px solid #2a2a3a; cursor: pointer;
+  transition: all 0.15s;
+}
+.font-tag.loaded { background: #1a3a2a; color: #5f5; border-color: #2a5a3a; }
+.font-tag.loading { background: #2a2a1a; color: #aa9; border-color: #4a4a2a; }
+
+/* ── OUTPUT ── */
+#output-area { padding: 10px; border-top: 1px solid #2a2a3a; background: #13131a; }
+#output-area label { font-size: 10px; color: #555; letter-spacing: 0.5px; text-transform: uppercase; display: block; margin-bottom: 5px; }
+#config-output {
+  width: 100%; height: 110px; background: #0a0a10;
+  border: 1px solid #2a2a3a; color: #7eff8a;
+  font-family: 'Consolas', monospace; font-size: 10px;
+  padding: 7px; border-radius: 6px; resize: none; outline: none;
+}
+#copy-btn {
+  margin-top: 7px; width: 100%; padding: 9px;
+  background: #7c6fef; color: #fff; border: none;
+  border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+}
+#copy-btn:hover { background: #6a5edf; }
+#copy-btn.copied { background: #27ae60; }
+
+/* ── CANVAS ── */
+#canvas-wrap {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  background: #0a0a0f; overflow: hidden; position: relative;
+}
+#canvas-container { position: relative; box-shadow: 0 0 60px rgba(0,0,0,0.8); }
+#preview-canvas { display: block; cursor: crosshair; }
+
+.handle {
+  position: absolute; border-radius: 50%;
+  border: 2px solid #fff; cursor: grab;
+  transform: translate(-50%, -50%);
+  transition: box-shadow 0.15s;
+  pointer-events: all; z-index: 10;
+  width: 14px; height: 14px;
+}
+.handle:hover { box-shadow: 0 0 0 5px rgba(255,255,255,0.15); }
+.handle:active { cursor: grabbing; }
+.handle[data-key="avatar"] { width: 18px; height: 18px; }
+
+#avatar-circle {
+  position: absolute; border: 2px dashed rgba(255,80,80,0.55);
+  border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%);
+}
+
+#legend {
+  position: absolute; top: 10px; left: 10px;
+  background: rgba(0,0,0,0.72); padding: 8px 12px;
+  border-radius: 6px; font-size: 10px; line-height: 2;
+  pointer-events: none;
+}
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+#zoom-info {
+  position: absolute; bottom: 10px; right: 10px;
+  font-size: 10px; color: #444; background: rgba(0,0,0,0.6);
+  padding: 4px 8px; border-radius: 4px;
+}
+#coords-tip {
+  position: fixed; background: rgba(0,0,0,0.85);
+  color: #fff; font-size: 10px; padding: 3px 8px;
+  border-radius: 4px; pointer-events: none; display: none; z-index: 999;
+}
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<div id="sidebar">
+  <div id="sidebar-header">
+    <h1>⚙ Banner Config Editor v7</h1>
+    <span id="canvas-size-badge">1280×1280</span>
+  </div>
+
+  <div id="sidebar-scroll">
+
+    <!-- FONT STATUS -->
+    <div id="font-status-panel">
+      <div class="fsp-title">🔤 Fonts đã load</div>
+      <div id="font-list">
+        <span class="font-tag loaded">Arial</span>
+        <span class="font-tag loaded">sans-serif</span>
+      </div>
+    </div>
+
+    <!-- BG -->
+    <div class="section">
+      <div class="section-header open" onclick="toggleSection(this)">
+        <span class="title">🖼 Background</span><span class="arrow">▶</span>
+      </div>
+      <div class="section-body open">
+        <div id="bg-upload-area" onclick="document.getElementById('bg-file').click()">
+          <strong>Click để chọn ảnh nền</strong>
+          <p>PNG / JPG — kích thước tự động detect</p>
+          <input type="file" id="bg-file" accept="image/*" style="display:none" onchange="loadBgFile(this)">
+        </div>
+        <div class="field">
+          <label>URL ảnh nền</label>
+          <input type="text" id="bg-url" placeholder="https://..."
+            value="https://static.botbanhang.vn/appon/fb8b1cc3-478b-46cc-8a8c-a834da595e1a-1768594272601.png"
+            oninput="scheduleBgUrl()">
+        </div>
+        <div id="bg-size-badge">Chưa load ảnh</div>
+        <div class="field-row" style="margin-top:8px">
+          <div class="field"><label>Canvas Width</label><input type="number" id="cv-w" value="1280" oninput="resizeCanvas()"></div>
+          <div class="field"><label>Canvas Height</label><input type="number" id="cv-h" value="1280" oninput="resizeCanvas()"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVATAR -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection(this)">
+        <span class="title">&#128100; Avatar</span><span class="arrow">&#9654;</span>
+      </div>
+      <div class="section-body">
+        <div id="avatar-upload-area" onclick="document.getElementById('avatar-file').click()">
+          <strong>Click để chọn ảnh avatar test</strong>
+          <p>Hoặc nhập URL bên dưới để preview trên canvas</p>
+          <input type="file" id="avatar-file" accept="image/*" style="display:none" onchange="loadAvatarFile(this)">
+        </div>
+        <div class="field">
+          <label>URL ảnh avatar <span style="color:#555;font-size:9px;text-transform:none">(chỉ preview, không xuất CONFIG)</span></label>
+          <input type="text" id="av-url" placeholder="https://..." oninput="scheduleAvatarUrl()">
+        </div>
+        <div id="avatar-img-status">Chưa load avatar</div>
+        <div class="toggle-row">
+          <label for="av-guide-visible">Hiện viền đỏ preview</label>
+          <input type="checkbox" id="av-guide-visible" checked onchange="toggleAvatarGuide(this.checked)">
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Center X</label><input type="number" id="av-cx" value="1014" oninput="readAvatar()"></div>
+          <div class="field"><label>Center Y</label><input type="number" id="av-cy" value="489"  oninput="readAvatar()"></div>
+        </div>
+        <div class="field"><label>Radius</label><input type="number" id="av-r" value="202" oninput="readAvatar()"></div>
+        <div class="field">
+          <label>Shape</label>
+          <div class="shape-row">
+            <button class="shape-btn active" id="av-shape-circle"  onclick="setAvatarShape('circle')">Circle</button>
+            <button class="shape-btn"        id="av-shape-rounded" onclick="setAvatarShape('rounded')">Rounded</button>
+            <button class="shape-btn"        id="av-shape-square"  onclick="setAvatarShape('square')">Square</button>
+            <button class="shape-btn"        id="av-shape-bevel"   onclick="setAvatarShape('bevel')">Bevel</button>
+          </div>
+        </div>
+        <div class="field" id="av-br-field" style="display:none">
+          <label>Border Radius (px)</label>
+          <input type="number" id="av-br" value="40" oninput="readAvatar()">
+        </div>
+        <div id="av-bevel-field" style="display:none">
+          <div class="field-row">
+            <div class="field"><label>Top Left</label><input type="number" id="av-bv-tl" value="0" min="0" oninput="readAvatar()"></div>
+            <div class="field"><label>Top Right</label><input type="number" id="av-bv-tr" value="32" min="0" oninput="readAvatar()"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Bottom Right</label><input type="number" id="av-bv-br" value="0" min="0" oninput="readAvatar()"></div>
+            <div class="field"><label>Bottom Left</label><input type="number" id="av-bv-bl" value="0" min="0" oninput="readAvatar()"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGE -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection(this)">
+        <span class="title">💬 Message</span><span class="arrow">▶</span>
+      </div>
+      <div class="section-body" id="body-message"></div>
+    </div>
+
+    <!-- NAME -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection(this)">
+        <span class="title">🏷 Name</span><span class="arrow">▶</span>
+      </div>
+      <div class="section-body" id="body-name"></div>
+    </div>
+
+    <!-- ROLE -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection(this)">
+        <span class="title">🎖 Role</span><span class="arrow">▶</span>
+      </div>
+      <div class="section-body" id="body-role"></div>
+    </div>
+
+    <!-- DYNAMIC -->
+    <div id="dynamic-sections"></div>
+
+    <!-- ADD -->
+    <div id="add-text-bar" onclick="addExtra()">
+      <span class="plus">＋</span>
+      <span>Thêm phần tử Text mới</span>
+    </div>
+
+  </div>
+
+  <!-- OUTPUT -->
+  <div id="output-area">
+    <label>📋 CONFIG — copy vào code chính</label>
+    <textarea id="config-output" readonly></textarea>
+    <button id="copy-btn" onclick="copyConfig()">Copy CONFIG</button>
+  </div>
+</div>
+
+<!-- ── CANVAS ── -->
+<div id="canvas-wrap">
+  <div id="canvas-container">
+    <canvas id="preview-canvas"></canvas>
+    <div class="handle" id="h-avatar"  data-key="avatar"  style="background:rgba(255,80,80,0.85);border-color:#ff5050"></div>
+    <div class="handle" id="h-message" data-key="message" style="background:rgba(255,200,0,0.85);border-color:#ffd700"></div>
+    <div class="handle" id="h-name"    data-key="name"    style="background:rgba(0,200,255,0.85);border-color:#00cfff"></div>
+    <div class="handle" id="h-role"    data-key="role"    style="background:rgba(0,255,150,0.85);border-color:#00ff99"></div>
+    <div id="avatar-circle"></div>
+    <div id="dynamic-handles"></div>
+  </div>
+  <div id="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#ff5050"></div>Avatar</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ffd700"></div>Message</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#00cfff"></div>Name</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#00ff99"></div>Role</div>
+    <div id="dynamic-legend"></div>
+  </div>
+  <div id="zoom-info">Scroll để zoom · Kéo chấm màu để di chuyển</div>
+  <div id="coords-tip"></div>
+</div>
+
+<script>
+/* ============================================================
+   FONT MANAGER
+   - Cache các font đã load để không load lại
+   - Hỗ trợ Google Fonts và bất kỳ font nào có URL
+============================================================ */
+var loadedFonts = new Set(['Arial', 'sans-serif', 'serif', 'monospace',
+  'Helvetica', 'Times New Roman', 'Courier New', 'Georgia', 'Verdana',
+  'Tahoma', 'Trebuchet MS', 'Impact']);
+
+// Google Fonts API → tự tìm URL woff2
+async function loadGoogleFont(fontName) {
+  if (loadedFonts.has(fontName)) return true;
+
+  // Request đủ 4 variant: regular, bold, italic, bold-italic
+  var familyParam = fontName.replace(/ /g, '+') + ':ital,wght@0,400;0,700;1,400;1,700';
+  var cssUrl = 'https://fonts.googleapis.com/css2?family=' + familyParam + '&display=swap';
+
+  try {
+    var res = await fetch(cssUrl);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var css = await res.text();
+
+    // Parse tất cả @font-face block và load từng cái
+    var faceRegex   = /@font-face\s*\{([^}]+)\}/g;
+    var urlRegex    = /src:\s*url\(([^)]+)\)[^;]*format\('woff2'\)/;
+    var rangeRegex  = /unicode-range:\s*([^;]+);/;
+    var weightRegex = /font-weight:\s*(\d+)/;
+    var styleRegex  = /font-style:\s*(normal|italic|oblique)/;
+
+    var faces = [];
+    var match;
+    while ((match = faceRegex.exec(css)) !== null) {
+      var block   = match[1];
+      var urlM    = urlRegex.exec(block);
+      var rangeM  = rangeRegex.exec(block);
+      var weightM = weightRegex.exec(block);
+      var styleM  = styleRegex.exec(block);
+      if (urlM) {
+        faces.push({
+          url:    urlM[1].replace(/['"]/g, ''),
+          range:  rangeM  ? rangeM[1].trim() : null,
+          weight: weightM ? weightM[1]        : '400',
+          style:  styleM  ? styleM[1]         : 'normal'
+        });
+      }
+    }
+
+    if (faces.length === 0) throw new Error('Không tìm thấy woff2 URL');
+
+    // Load tất cả face subset song song, truyền đủ weight + style
+    await Promise.all(faces.map(function(f) {
+      var opts = { weight: f.weight, style: f.style };
+      if (f.range) opts.unicodeRange = f.range;
+      var face = new FontFace(fontName, 'url(' + f.url + ')', opts);
+      return face.load().then(function(loaded) {
+        document.fonts.add(loaded);
+      });
+    }));
+
+    await document.fonts.ready;
+    loadedFonts.add(fontName);
+    updateFontStatusPanel(fontName, 'ok');
+    console.log('[FONT] ✅ Loaded:', fontName, '(' + faces.length + ' subsets)');
+    return true;
+
+  } catch (err) {
+    console.warn('[FONT] ❌ Không load được font:', fontName, err.message);
+    updateFontStatusPanel(fontName, 'err');
+    return false;
+  }
+}
+
+function updateFontStatusPanel(fontName, status) {
+  var list = document.getElementById('font-list');
+  var existing = list.querySelector('[data-font="' + fontName + '"]');
+  if (existing) {
+    existing.className = 'font-tag ' + (status === 'ok' ? 'loaded' : status === 'err' ? '' : 'loading');
+    existing.title = status === 'err' ? 'Không load được' : 'Đã load';
+  } else {
+    var tag = document.createElement('span');
+    tag.className = 'font-tag ' + (status === 'ok' ? 'loaded' : status === 'loading' ? 'loading' : '');
+    tag.dataset.font = fontName;
+    tag.textContent = fontName;
+    tag.title = status === 'err' ? 'Không load được' : status === 'loading' ? 'Đang load...' : 'Đã load';
+    list.appendChild(tag);
+  }
+}
+
+// Gọi khi người dùng nhập fontFamily — load font rồi redraw
+var fontLoadTimers = {};
+function scheduleLoadFont(fontName) {
+  if (loadedFonts.has(fontName)) { redraw(); return; }
+  clearTimeout(fontLoadTimers[fontName]);
+  updateFontStatusPanel(fontName, 'loading');
+  fontLoadTimers[fontName] = setTimeout(async function() {
+    await loadGoogleFont(fontName);
+    redraw();
+  }, 600);
+}
+
+/* ============================================================
+   STATE
+============================================================ */
+var BG   = { img: null, w: 1280, h: 1280 };
+var AVATAR_IMG = { img: null, src: '', outputUrl: '' };
+var AVATAR_GUIDE_VISIBLE = true;
+var ZOOM = 0.45;
+var dragging = null, dragOffX = 0, dragOffY = 0;
+var extraCount = 0;
+var EXTRAS = [];
+var PALETTE = ['#e056fd','#ff9f43','#48dbfb','#ff6b6b','#1dd1a1','#feca57','#54a0ff','#c8d6e5'];
+
+var EL = {
+  avatar:  {
+    cx: 1014, cy: 489, r: 202, shape: 'circle', borderRadius: 40,
+    bevelCorners: { topLeft: 0, topRight: 32, bottomRight: 0, bottomLeft: 0 }
+  },
+  message: {
+    x: 100, y: 340, maxWidth: 700, fontSize: 42,
+    fontFamily: 'Imperial Script', color: '#ffffff', align: 'justify',
+    bold: false, italic: false, lineHeight: 1.4, letterSpacing: 0,
+    modelNamespace: 'thongtinkhachhang', modelKey: 'thongdiep',
+    preview: 'Nhân dịp bầu cử Quốc hội, xin trân trọng gửi lời chúc tốt đẹp nhất!'
+  },
+  name: {
+    x: 1024, y: 820, maxWidth: 398, fontSize: 44,
+    fontFamily: 'Arial', color: '#eee607', align: 'center',
+    bold: false, italic: false, lineHeight: 1.4, letterSpacing: 0,
+    modelNamespace: 'thongtinkhachhang', modelKey: 'name',
+    preview: 'Le Anh Tien'
+  },
+  role: {
+    x: 1024, y: 865, maxWidth: 398, fontSize: 32,
+    fontFamily: 'Arial', color: '#ffffff', align: 'center',
+    bold: false, italic: false, lineHeight: 1.4, letterSpacing: 0,
+    modelNamespace: 'thongtinkhachhang', modelKey: 'chucvu',
+    preview: 'CEO'
+  }
+};
+
+var canvas = document.getElementById('preview-canvas');
+var ctx    = canvas.getContext('2d');
+var container = document.getElementById('canvas-container');
+
+/* ============================================================
+   CANVAS / ZOOM
+============================================================ */
+function resizeCanvas() {
+  BG.w = parseInt(document.getElementById('cv-w').value) || 1280;
+  BG.h = parseInt(document.getElementById('cv-h').value) || 1280;
+  canvas.width = BG.w; canvas.height = BG.h;
+  document.getElementById('canvas-size-badge').textContent = BG.w + '×' + BG.h;
+  applyZoom(ZOOM); redraw();
+}
+
+function applyZoom(z) {
+  ZOOM = Math.max(0.08, Math.min(3, z));
+  canvas.style.width  = (BG.w * ZOOM) + 'px';
+  canvas.style.height = (BG.h * ZOOM) + 'px';
+  container.style.width  = (BG.w * ZOOM) + 'px';
+  container.style.height = (BG.h * ZOOM) + 'px';
+  updateHandles();
+}
+
+document.getElementById('canvas-wrap').addEventListener('wheel', function(e) {
+  e.preventDefault(); applyZoom(ZOOM - e.deltaY * 0.001);
+}, { passive: false });
+
+/* ============================================================
+   BACKGROUND
+============================================================ */
+function loadBgFile(input) {
+  var file = input.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) { setBgSrc(e.target.result); };
+  reader.readAsDataURL(file);
+}
+
+var bgTimer = null;
+function scheduleBgUrl() {
+  clearTimeout(bgTimer);
+  bgTimer = setTimeout(function(){ setBgSrc(document.getElementById('bg-url').value.trim()); }, 700);
+}
+
+function setBgSrc(src) {
+  if (!src) return;
+  var img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = function() {
+    BG.img = img; BG.w = img.naturalWidth; BG.h = img.naturalHeight;
+    document.getElementById('cv-w').value = BG.w;
+    document.getElementById('cv-h').value = BG.h;
+    document.getElementById('bg-size-badge').textContent = '✓ ' + BG.w + ' × ' + BG.h + ' px';
+    document.getElementById('canvas-size-badge').textContent = BG.w + '×' + BG.h;
+    canvas.width = BG.w; canvas.height = BG.h;
+    applyZoom(ZOOM); redraw();
+  };
+  img.onerror = function() {
+    document.getElementById('bg-size-badge').textContent = '⚠ Không load được';
+    BG.img = null; redraw();
+  };
+  img.src = src;
+}
+
+/* ============================================================
+   AVATAR IMAGE PREVIEW
+============================================================ */
+function loadAvatarFile(input) {
+  var file = input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    // File upload chỉ dùng preview nội bộ, không đưa data base64 dài vào CONFIG.
+    document.getElementById('av-url').value = '';
+    setAvatarSrc(e.target.result, 'upload');
+  };
+  reader.readAsDataURL(file);
+}
+
+var avatarUrlTimer = null;
+function scheduleAvatarUrl() {
+  clearTimeout(avatarUrlTimer);
+  avatarUrlTimer = setTimeout(function(){
+    var url = document.getElementById('av-url').value.trim();
+    if (!url) {
+      AVATAR_IMG = { img: null, src: '', outputUrl: '' };
+      document.getElementById('avatar-img-status').textContent = 'Chưa load avatar';
+      redraw(); updateOutput();
+      return;
+    }
+    setAvatarSrc(url, 'url');
+  }, 500);
+}
+
+function setAvatarSrc(src, sourceType) {
+  if (!src) return;
+  var img = new Image();
+  img.onload = function() {
+    AVATAR_IMG.img = img;
+    AVATAR_IMG.src = src;
+    // URL avatar chỉ dùng để preview trong tool, không xuất vào CONFIG.
+    AVATAR_IMG.outputUrl = '';
+    document.getElementById('avatar-img-status').textContent = '✓ Avatar ' + img.naturalWidth + ' × ' + img.naturalHeight + ' px';
+    redraw(); updateOutput();
+  };
+  img.onerror = function() {
+    AVATAR_IMG.img = null;
+    AVATAR_IMG.src = '';
+    AVATAR_IMG.outputUrl = '';
+    document.getElementById('avatar-img-status').textContent = '⚠ Không load được avatar';
+    redraw(); updateOutput();
+  };
+  img.src = src;
+}
+
+function drawImageCover(ctx, img, x, y, w, h) {
+  var iw = img.naturalWidth || img.width;
+  var ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+  var targetRatio = w / h;
+  var imgRatio = iw / ih;
+  var sx = 0, sy = 0, sw = iw, sh = ih;
+
+  if (imgRatio > targetRatio) {
+    sw = ih * targetRatio;
+    sx = (iw - sw) / 2;
+  } else {
+    sh = iw / targetRatio;
+    sy = (ih - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+function drawAvatarPath(ctx, av) {
+  ctx.beginPath();
+  if (av.shape === 'square') {
+    ctx.rect(av.cx - av.r, av.cy - av.r, av.r * 2, av.r * 2);
+  } else if (av.shape === 'rounded') {
+    var br = Math.min(av.borderRadius || 40, av.r);
+    var x0 = av.cx - av.r, y0 = av.cy - av.r, sz = av.r * 2;
+    ctx.moveTo(x0 + br, y0); ctx.lineTo(x0 + sz - br, y0);
+    ctx.quadraticCurveTo(x0 + sz, y0, x0 + sz, y0 + br);
+    ctx.lineTo(x0 + sz, y0 + sz - br); ctx.quadraticCurveTo(x0 + sz, y0 + sz, x0 + sz - br, y0 + sz);
+    ctx.lineTo(x0 + br, y0 + sz); ctx.quadraticCurveTo(x0, y0 + sz, x0, y0 + sz - br);
+    ctx.lineTo(x0, y0 + br); ctx.quadraticCurveTo(x0, y0, x0 + br, y0);
+  } else if (av.shape === 'bevel') {
+    var bx = av.cx - av.r, by = av.cy - av.r, bsz = av.r * 2;
+    drawBevelRectPath(ctx, bx, by, bsz, bsz, av.bevelCorners || {});
+  } else {
+    ctx.arc(av.cx, av.cy, av.r, 0, Math.PI * 2);
+  }
+}
+
+function drawAvatarImage() {
+  if (!AVATAR_IMG.img) return;
+  var av = EL.avatar;
+  var x = av.cx - av.r, y = av.cy - av.r, sz = av.r * 2;
+  ctx.save();
+  drawAvatarPath(ctx, av);
+  ctx.clip();
+  drawImageCover(ctx, AVATAR_IMG.img, x, y, sz, sz);
+  ctx.restore();
+}
+
+/* ============================================================
+   BUILD SIDEBAR PANELS
+============================================================ */
+function buildFixedPanel(bodyId, key) {
+  var el = EL[key];
+  document.getElementById(bodyId).innerHTML = `
+    <div class="model-key-row">
+      <span class="mk-label">$model</span>
+      <span class="mk-sep">(</span>
+      <input type="text" id="${key}-ns"  value="${el.modelNamespace}" placeholder="namespace" oninput="readFixed('${key}')">
+      <span class="mk-sep">,</span>
+      <input type="text" id="${key}-mk"  value="${el.modelKey}"       placeholder="key"       oninput="readFixed('${key}')">
+      <span class="mk-sep">)</span>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>X</label><input type="number" id="${key}-x" value="${el.x}" oninput="readFixed('${key}')"></div>
+      <div class="field"><label>Y</label><input type="number" id="${key}-y" value="${el.y}" oninput="readFixed('${key}')"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Max Width</label><input type="number" id="${key}-mw" value="${el.maxWidth}" oninput="readFixed('${key}')"></div>
+      <div class="field"><label>Font Size</label><input type="number" id="${key}-fs" value="${el.fontSize}" oninput="readFixed('${key}')"></div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Line Height <span style="color:#555;font-size:9px;text-transform:none">(× font size)</span></label>
+        <input type="number" id="${key}-lh" value="${el.lineHeight}" step="0.05" min="0.5" max="5" oninput="readFixed('${key}')">
+      </div>
+      <div class="field">
+        <label>Letter Spacing <span style="color:#555;font-size:9px;text-transform:none">(px)</span></label>
+        <input type="number" id="${key}-ls" value="${el.letterSpacing}" step="0.5" min="-20" max="200" oninput="readFixed('${key}')">
+      </div>
+    </div>
+    <div class="field">
+      <label>Font Family <span style="color:#555;font-size:9px;text-transform:none">(Google Fonts tự load)</span></label>
+      <div class="font-row">
+        <div class="field">
+          <input type="text" id="${key}-ff" value="${el.fontFamily}"
+            oninput="readFixed('${key}');scheduleLoadFont(this.value)"
+            placeholder="Arial, Roboto, Imperial Script...">
+        </div>
+        <button class="font-load-btn" id="${key}-flbtn"
+          onclick="forceLoadFont('${key}', document.getElementById('${key}-ff').value)">Load</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Style</label>
+      <div class="style-row">
+        <button class="style-btn ${el.bold?'active':''}" id="${key}-bold"
+          onclick="toggleStyle('${key}','bold')"><b>B</b></button>
+        <button class="style-btn ${el.italic?'active':''}" id="${key}-italic"
+          onclick="toggleStyle('${key}','italic')"><i>I</i></button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Align</label>
+      <select id="${key}-align" onchange="readFixed('${key}')">
+        <option value="left"    ${el.align==='left'?'selected':''}>Left</option>
+        <option value="center"  ${el.align==='center'?'selected':''}>Center</option>
+        <option value="right"   ${el.align==='right'?'selected':''}>Right</option>
+        <option value="justify" ${el.align==='justify'?'selected':''}>Justify</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Color</label>
+      <div class="color-row">
+        <input type="color" id="${key}-cp"  value="${el.color}" oninput="document.getElementById('${key}-col').value=this.value;readFixed('${key}')">
+        <input type="text"  id="${key}-col" value="${el.color}" oninput="document.getElementById('${key}-cp').value=this.value;readFixed('${key}')">
+      </div>
+    </div>
+    <div class="field"><label>Nội dung preview</label>
+      <input type="text" id="${key}-prev" value="${el.preview}" oninput="redraw()">
+    </div>
+  `;
+  // Đánh dấu font hiện tại là loaded nếu là system font
+  scheduleLoadFont(el.fontFamily);
+}
+
+async function forceLoadFont(key, fontName) {
+  var btn = document.getElementById(key + '-flbtn');
+  if (!fontName) return;
+  btn.textContent = '...'; btn.className = 'font-load-btn loading';
+  var ok = await loadGoogleFont(fontName);
+  btn.textContent = ok ? '✓' : '✗';
+  btn.className   = 'font-load-btn ' + (ok ? 'ok' : 'err');
+  if (ok) redraw();
+  setTimeout(function(){ btn.textContent = 'Load'; btn.className = 'font-load-btn'; }, 2000);
+}
+
+function readFixed(key) {
+  var el = EL[key];
+  el.modelNamespace = document.getElementById(key+'-ns').value;
+  el.modelKey       = document.getElementById(key+'-mk').value;
+  el.x         = +document.getElementById(key+'-x').value;
+  el.y         = +document.getElementById(key+'-y').value;
+  el.maxWidth  = +document.getElementById(key+'-mw').value;
+  el.fontSize  = +document.getElementById(key+'-fs').value;
+  el.lineHeight    = +document.getElementById(key+'-lh').value || 1.4;
+  el.letterSpacing = +document.getElementById(key+'-ls').value || 0;
+  el.fontFamily = document.getElementById(key+'-ff').value;
+  el.align     = document.getElementById(key+'-align').value;
+  el.color     = document.getElementById(key+'-col').value;
+  // bold/italic được set bởi toggleStyle(), không đọc lại ở đây
+  redraw(); updateOutput();
+}
+
+function toggleAvatarGuide(visible) {
+  AVATAR_GUIDE_VISIBLE = !!visible;
+  updateHandles();
+  redraw();
+}
+
+function readAvatar() {
+  EL.avatar.cx = +document.getElementById('av-cx').value;
+  EL.avatar.cy = +document.getElementById('av-cy').value;
+  EL.avatar.r  = +document.getElementById('av-r').value;
+  EL.avatar.borderRadius = +document.getElementById('av-br').value || 40;
+  EL.avatar.bevelCorners = {
+    topLeft:     +document.getElementById('av-bv-tl').value || 0,
+    topRight:    +document.getElementById('av-bv-tr').value || 0,
+    bottomRight: +document.getElementById('av-bv-br').value || 0,
+    bottomLeft:  +document.getElementById('av-bv-bl').value || 0
+  };
+  redraw(); updateOutput();
+}
+
+function setAvatarShape(shape) {
+  EL.avatar.shape = shape;
+  ['circle','rounded','square','bevel'].forEach(function(s) {
+    document.getElementById('av-shape-'+s).classList.toggle('active', s === shape);
+  });
+  document.getElementById('av-br-field').style.display = shape === 'rounded' ? 'block' : 'none';
+  document.getElementById('av-bevel-field').style.display = shape === 'bevel' ? 'block' : 'none';
+  redraw(); updateOutput();
+}
+
+/* toggleStyle: dùng cho cả fixed (message/name/role) và extra */
+function toggleStyle(key, prop) {
+  var el = EL[key] || EXTRAS.find(function(e){ return e.id === key; });
+  if (!el) return;
+  el[prop] = !el[prop];
+  var btn = document.getElementById(key + '-' + prop);
+  if (btn) btn.classList.toggle('active', el[prop]);
+  redraw(); updateOutput();
+}
+
+/* ============================================================
+   DYNAMIC EXTRAS
+============================================================ */
+function addExtra(cfg) {
+  var color = PALETTE[extraCount % PALETTE.length];
+  var id = 'extra_' + (++extraCount);
+  var el = cfg || {
+    id: id, label: 'Text ' + extraCount,
+    modelNamespace: 'thongtinkhachhang', modelKey: 'field' + extraCount,
+    x: 100, y: 200 + (EXTRAS.length * 80),
+    maxWidth: 500, fontSize: 36, fontFamily: 'Arial',
+    color: color, align: 'left', bold: false, italic: false,
+    lineHeight: 1.4, letterSpacing: 0,
+    preview: 'Preview text ' + extraCount
+  };
+  if (!el.id) el.id = id;
+  EXTRAS.push(el);
+  renderDynamicSections();
+  renderDynamicHandles();
+  redraw(); updateOutput();
+}
+
+function removeExtra(id) {
+  EXTRAS = EXTRAS.filter(function(e){ return e.id !== id; });
+  renderDynamicSections(); renderDynamicHandles();
+  redraw(); updateOutput();
+}
+
+function readExtra(id) {
+  var el = EXTRAS.find(function(e){ return e.id === id; }); if (!el) return;
+  el.label          = document.getElementById(id+'-label').value;
+  el.modelNamespace = document.getElementById(id+'-ns').value;
+  el.modelKey       = document.getElementById(id+'-mk').value;
+  el.x         = +document.getElementById(id+'-x').value;
+  el.y         = +document.getElementById(id+'-y').value;
+  el.maxWidth  = +document.getElementById(id+'-mw').value;
+  el.fontSize  = +document.getElementById(id+'-fs').value;
+  el.lineHeight    = +document.getElementById(id+'-lh').value || 1.4;
+  el.letterSpacing = +document.getElementById(id+'-ls').value || 0;
+  el.fontFamily = document.getElementById(id+'-ff').value;
+  el.align     = document.getElementById(id+'-align').value;
+  el.color     = document.getElementById(id+'-col').value;
+  // bold/italic set bởi toggleStyle()
+  var h = document.getElementById('h-'+id);
+  if (h) { h.style.background = el.color+'cc'; h.style.borderColor = el.color; }
+  var ld = document.getElementById('ld-'+id);
+  if (ld) { ld.querySelector('.legend-dot').style.background = el.color; ld.querySelector('span').textContent = el.label; }
+  redraw(); updateOutput();
+}
+
+function renderDynamicSections() {
+  var wrap = document.getElementById('dynamic-sections');
+  wrap.innerHTML = '';
+  EXTRAS.forEach(function(el) {
+    var sec = document.createElement('div');
+    sec.className = 'section text-el';
+    sec.innerHTML = `
+      <div class="section-header" onclick="toggleSection(this)">
+        <span class="title">✏ ${el.label}</span>
+        <button class="btn btn-red" onclick="event.stopPropagation();removeExtra('${el.id}')">✕ Xóa</button>
+        <span class="arrow" style="margin-left:6px">▶</span>
+      </div>
+      <div class="section-body">
+        <div class="field"><label>Tên phần tử</label>
+          <input type="text" id="${el.id}-label" value="${el.label}" oninput="readExtra('${el.id}')">
+        </div>
+        <div class="model-key-row">
+          <span class="mk-label">$model</span><span class="mk-sep">(</span>
+          <input type="text" id="${el.id}-ns" value="${el.modelNamespace}" placeholder="namespace" oninput="readExtra('${el.id}')">
+          <span class="mk-sep">,</span>
+          <input type="text" id="${el.id}-mk" value="${el.modelKey}" placeholder="key" oninput="readExtra('${el.id}')">
+          <span class="mk-sep">)</span>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>X</label><input type="number" id="${el.id}-x" value="${el.x}" oninput="readExtra('${el.id}')"></div>
+          <div class="field"><label>Y</label><input type="number" id="${el.id}-y" value="${el.y}" oninput="readExtra('${el.id}')"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Max Width</label><input type="number" id="${el.id}-mw" value="${el.maxWidth}" oninput="readExtra('${el.id}')"></div>
+          <div class="field"><label>Font Size</label><input type="number" id="${el.id}-fs" value="${el.fontSize}" oninput="readExtra('${el.id}')"></div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Line Height <span style="color:#555;font-size:9px;text-transform:none">(× font size)</span></label>
+            <input type="number" id="${el.id}-lh" value="${el.lineHeight||1.4}" step="0.05" min="0.5" max="5" oninput="readExtra('${el.id}')">
+          </div>
+          <div class="field">
+            <label>Letter Spacing <span style="color:#555;font-size:9px;text-transform:none">(px)</span></label>
+            <input type="number" id="${el.id}-ls" value="${el.letterSpacing||0}" step="0.5" min="-20" max="200" oninput="readExtra('${el.id}')">
+          </div>
+        </div>
+        <div class="field">
+          <label>Font Family <span style="color:#555;font-size:9px;text-transform:none">(Google Fonts tự load)</span></label>
+          <div class="font-row">
+            <div class="field">
+              <input type="text" id="${el.id}-ff" value="${el.fontFamily}"
+                oninput="readExtra('${el.id}');scheduleLoadFont(this.value)"
+                placeholder="Arial, Roboto...">
+            </div>
+            <button class="font-load-btn" onclick="forceLoadFontExtra('${el.id}', document.getElementById('${el.id}-ff').value)">Load</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Style</label>
+          <div class="style-row">
+            <button class="style-btn ${el.bold?'active':''}" id="${el.id}-bold"
+              onclick="toggleStyle('${el.id}','bold')"><b>B</b></button>
+            <button class="style-btn ${el.italic?'active':''}" id="${el.id}-italic"
+              onclick="toggleStyle('${el.id}','italic')"><i>I</i></button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Align</label>
+          <select id="${el.id}-align" onchange="readExtra('${el.id}')">
+            <option value="left"    ${el.align==='left'?'selected':''}>Left</option>
+            <option value="center"  ${el.align==='center'?'selected':''}>Center</option>
+            <option value="right"   ${el.align==='right'?'selected':''}>Right</option>
+            <option value="justify" ${el.align==='justify'?'selected':''}>Justify</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Color</label>
+          <div class="color-row">
+            <input type="color" id="${el.id}-cp" value="${el.color}" oninput="document.getElementById('${el.id}-col').value=this.value;readExtra('${el.id}')">
+            <input type="text"  id="${el.id}-col" value="${el.color}" oninput="document.getElementById('${el.id}-cp').value=this.value;readExtra('${el.id}')">
+          </div>
+        </div>
+        <div class="field"><label>Nội dung preview</label>
+          <input type="text" id="${el.id}-prev" value="${el.preview}" oninput="redraw()">
+        </div>
+      </div>
+    `;
+    wrap.appendChild(sec);
+  });
+
+  var leg = document.getElementById('dynamic-legend');
+  leg.innerHTML = '';
+  EXTRAS.forEach(function(el) {
+    var d = document.createElement('div');
+    d.className = 'legend-item'; d.id = 'ld-'+el.id;
+    d.innerHTML = '<div class="legend-dot" style="background:'+el.color+'"></div><span>'+el.label+'</span>';
+    leg.appendChild(d);
+  });
+}
+
+async function forceLoadFontExtra(id, fontName) {
+  if (!fontName) return;
+  await loadGoogleFont(fontName);
+  redraw();
+}
+
+function renderDynamicHandles() {
+  var wrap = document.getElementById('dynamic-handles');
+  wrap.innerHTML = '';
+  EXTRAS.forEach(function(el) {
+    var h = document.createElement('div');
+    h.className = 'handle'; h.id = 'h-'+el.id; h.dataset.key = el.id;
+    h.style.background = el.color+'cc'; h.style.borderColor = el.color;
+    setHandlePos(h, el.x, el.y);
+    wrap.appendChild(h);
+    h.addEventListener('mousedown', startDrag);
+  });
+}
+
+/* ============================================================
+   DRAW
+============================================================ */
+/* Đo text có letterSpacing */
+function measureLS(str, ls) {
+  if (!ls) return ctx.measureText(str).width;
+  var w = 0;
+  for (var i = 0; i < str.length; i++) w += ctx.measureText(str[i]).width + ls;
+  return Math.max(0, w - ls);
+}
+
+/* Vẽ text từng ký tự để áp dụng letterSpacing */
+function fillTextLS(str, x, y, ls) {
+  if (!ls) { ctx.fillText(str, x, y); return; }
+  var cx = x;
+  for (var i = 0; i < str.length; i++) {
+    ctx.fillText(str[i], cx, y);
+    cx += ctx.measureText(str[i]).width + ls;
+  }
+}
+
+function wrapLines(text, maxWidth, fullFontStr, ls) {
+  ctx.font = fullFontStr;
+  var letterSpacing = ls || 0;
+  var words = (text||'').split(' '), lines = [], line = '';
+  for (var i=0; i<words.length; i++) {
+    var test = line + words[i] + ' ';
+    if (measureLS(test.trim(), letterSpacing) > maxWidth && i > 0) { lines.push(line.trim()); line = words[i] + ' '; }
+    else line = test;
+  }
+  lines.push(line.trim()); return lines;
+}
+
+function clampBevelCorner(v, max) {
+  v = Number(v) || 0;
+  return Math.max(0, Math.min(v, max));
+}
+
+function drawBevelRectPath(ctx, x, y, w, h, corners) {
+  var max = Math.min(w, h) / 2;
+  var tl = clampBevelCorner(corners.topLeft, max);
+  var tr = clampBevelCorner(corners.topRight, max);
+  var br = clampBevelCorner(corners.bottomRight, max);
+  var bl = clampBevelCorner(corners.bottomLeft, max);
+
+  ctx.moveTo(x + tl, y);
+  ctx.lineTo(x + w - tr, y);
+  ctx.lineTo(x + w, y + tr);
+  ctx.lineTo(x + w, y + h - br);
+  ctx.lineTo(x + w - br, y + h);
+  ctx.lineTo(x + bl, y + h);
+  ctx.lineTo(x, y + h - bl);
+  ctx.lineTo(x, y + tl);
+  ctx.closePath();
+}
+
+function drawTextEl(text, el) {
+  if (!text) return;
+  ctx.save();
+  ctx.fillStyle = el.color;
+  var fontStyle = '';
+  if (el.bold)   fontStyle += 'bold ';
+  if (el.italic) fontStyle += 'italic ';
+  var fullFont = fontStyle + el.fontSize + "px '" + el.fontFamily + "'";
+  var maxW  = el.maxWidth;
+  var lh    = el.fontSize * (el.lineHeight || 1.4);
+  var ls    = el.letterSpacing || 0;
+  var align = el.align || 'left';
+  var lines = wrapLines(text, maxW, fullFont, ls);
+  ctx.font = fullFont; // restore sau khi wrapLines
+
+  lines.forEach(function(lineStr, li) {
+    var y = el.y + li * lh;
+    var isLast = li === lines.length - 1;
+    var words  = lineStr.split(' ').filter(Boolean);
+    if (align === 'center') {
+      var lw = measureLS(lineStr, ls);
+      fillTextLS(lineStr, el.x + (maxW - lw) / 2, y, ls);
+    } else if (align === 'right') {
+      var lw = measureLS(lineStr, ls);
+      fillTextLS(lineStr, el.x + maxW - lw, y, ls);
+    } else if (align === 'justify' && !isLast && words.length > 1) {
+      var totalW = words.reduce(function(s,w){ return s + measureLS(w, ls); }, 0);
+      var gap    = (maxW - totalW) / (words.length - 1);
+      var xp     = el.x;
+      words.forEach(function(w){ fillTextLS(w, xp, y, ls); xp += measureLS(w, ls) + gap; });
+    } else {
+      fillTextLS(lineStr, el.x, y, ls);
+    }
+  });
+
+  ctx.strokeStyle = el.color + '44'; ctx.lineWidth = 1; ctx.setLineDash([4,4]);
+  ctx.strokeRect(el.x, el.y - el.fontSize, maxW, lines.length * lh + 4);
+  ctx.restore();
+}
+
+function redraw() {
+  ctx.clearRect(0, 0, BG.w, BG.h);
+  if (BG.img) {
+    ctx.drawImage(BG.img, 0, 0, BG.w, BG.h);
+  } else {
+    ctx.fillStyle = '#1e1e2a'; ctx.fillRect(0, 0, BG.w, BG.h);
+    ctx.strokeStyle = '#2a2a3a'; ctx.lineWidth = 1;
+    for (var gx=0; gx<BG.w; gx+=80) { ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,BG.h); ctx.stroke(); }
+    for (var gy=0; gy<BG.h; gy+=80) { ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(BG.w,gy); ctx.stroke(); }
+    ctx.fillStyle='#444'; ctx.font='26px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('Upload ảnh nền hoặc nhập URL', BG.w/2, BG.h/2);
+  }
+
+  drawAvatarImage();
+
+  if (AVATAR_GUIDE_VISIBLE) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,80,80,0.65)'; ctx.lineWidth = 3; ctx.setLineDash([10,6]);
+    drawAvatarPath(ctx, EL.avatar);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ['message','name','role'].forEach(function(key) {
+    var inp = document.getElementById(key+'-prev');
+    if (inp) drawTextEl(inp.value, EL[key]);
+  });
+
+  EXTRAS.forEach(function(el) {
+    var inp = document.getElementById(el.id+'-prev');
+    drawTextEl(inp ? inp.value : el.preview, el);
+  });
+
+  updateHandles(); updateOutput();
+}
+
+/* ============================================================
+   HANDLES
+============================================================ */
+function setHandlePos(el, x, y) {
+  el.style.left = (x * ZOOM) + 'px';
+  el.style.top  = (y * ZOOM) + 'px';
+}
+
+function updateHandles() {
+  setHandlePos(document.getElementById('h-avatar'),  EL.avatar.cx, EL.avatar.cy);
+  setHandlePos(document.getElementById('h-message'), EL.message.x, EL.message.y);
+  setHandlePos(document.getElementById('h-name'),    EL.name.x,    EL.name.y);
+  setHandlePos(document.getElementById('h-role'),    EL.role.x,    EL.role.y);
+  EXTRAS.forEach(function(el) {
+    var h = document.getElementById('h-'+el.id); if (h) setHandlePos(h, el.x, el.y);
+  });
+  var ac = document.getElementById('avatar-circle');
+  ac.style.display = AVATAR_GUIDE_VISIBLE ? 'block' : 'none';
+  ac.style.left   = (EL.avatar.cx*ZOOM)+'px';
+  ac.style.top    = (EL.avatar.cy*ZOOM)+'px';
+  ac.style.width  = (EL.avatar.r*2*ZOOM)+'px';
+  ac.style.height = (EL.avatar.r*2*ZOOM)+'px';
+  // Cập nhật border-radius / clip-path theo shape
+  var shape = EL.avatar.shape || 'circle';
+  ac.style.clipPath = 'none';
+  if (shape === 'circle') {
+    ac.style.borderRadius = '50%';
+  } else if (shape === 'rounded') {
+    var br = (EL.avatar.borderRadius || 40) * ZOOM;
+    ac.style.borderRadius = br + 'px';
+  } else if (shape === 'bevel') {
+    var sz = EL.avatar.r * 2;
+    var c = EL.avatar.bevelCorners || {};
+    var tl = clampBevelCorner(c.topLeft, sz/2) / sz * 100;
+    var tr = clampBevelCorner(c.topRight, sz/2) / sz * 100;
+    var brp = clampBevelCorner(c.bottomRight, sz/2) / sz * 100;
+    var bl = clampBevelCorner(c.bottomLeft, sz/2) / sz * 100;
+    ac.style.borderRadius = '0';
+    ac.style.clipPath = 'polygon(' +
+      tl + '% 0, ' + (100 - tr) + '% 0, 100% ' + tr + '%, 100% ' + (100 - brp) + '%, ' +
+      (100 - brp) + '% 100%, ' + bl + '% 100%, 0 ' + (100 - bl) + '%, 0 ' + tl + '%)';
+  } else {
+    ac.style.borderRadius = '0';
+  }
+}
+
+function startDrag(e) {
+  dragging = e.currentTarget.dataset.key;
+  var rect = container.getBoundingClientRect();
+  dragOffX = (e.clientX - rect.left) / ZOOM - getDragXY(dragging).x;
+  dragOffY = (e.clientY - rect.top)  / ZOOM - getDragXY(dragging).y;
+  e.preventDefault();
+}
+['h-avatar','h-message','h-name','h-role'].forEach(function(id) {
+  document.getElementById(id).addEventListener('mousedown', startDrag);
+});
+
+document.addEventListener('mousemove', function(e) {
+  if (!dragging) return;
+  var rect = container.getBoundingClientRect();
+  var nx = Math.round(Math.max(0, Math.min(BG.w, (e.clientX - rect.left)/ZOOM - dragOffX)));
+  var ny = Math.round(Math.max(0, Math.min(BG.h, (e.clientY - rect.top) /ZOOM - dragOffY)));
+  setDragXY(dragging, nx, ny);
+  syncPositionInputs(); redraw();
+  var tip = document.getElementById('coords-tip');
+  tip.style.display = 'block';
+  tip.style.left = (e.clientX+14)+'px'; tip.style.top = (e.clientY-30)+'px';
+  tip.textContent = 'x:'+nx+'  y:'+ny;
+});
+document.addEventListener('mouseup', function() {
+  dragging = null;
+  document.getElementById('coords-tip').style.display = 'none';
+});
+
+function getDragXY(key) {
+  if (key==='avatar')  return { x: EL.avatar.cx, y: EL.avatar.cy };
+  if (key==='message') return { x: EL.message.x, y: EL.message.y };
+  if (key==='name')    return { x: EL.name.x,    y: EL.name.y };
+  if (key==='role')    return { x: EL.role.x,    y: EL.role.y };
+  var ex = EXTRAS.find(function(e){ return e.id===key; });
+  return ex ? { x:ex.x, y:ex.y } : { x:0, y:0 };
+}
+function setDragXY(key, x, y) {
+  if (key==='avatar')  { EL.avatar.cx=x; EL.avatar.cy=y; return; }
+  if (key==='message') { EL.message.x=x; EL.message.y=y; return; }
+  if (key==='name')    { EL.name.x=x;    EL.name.y=y;    return; }
+  if (key==='role')    { EL.role.x=x;    EL.role.y=y;    return; }
+  var ex = EXTRAS.find(function(e){ return e.id===key; });
+  if (ex) { ex.x=x; ex.y=y; }
+}
+function syncPositionInputs() {
+  ['message','name','role'].forEach(function(key) {
+    var xi = document.getElementById(key+'-x'); var yi = document.getElementById(key+'-y');
+    if (xi) xi.value = EL[key].x; if (yi) yi.value = EL[key].y;
+  });
+  document.getElementById('av-cx').value = EL.avatar.cx;
+  document.getElementById('av-cy').value = EL.avatar.cy;
+  EXTRAS.forEach(function(el) {
+    var xi = document.getElementById(el.id+'-x'); var yi = document.getElementById(el.id+'-y');
+    if (xi) xi.value = el.x; if (yi) yi.value = el.y;
+  });
+}
+
+/* ============================================================
+   SECTION TOGGLE
+============================================================ */
+function toggleSection(header) {
+  var body = header.nextElementSibling;
+  var open = body.classList.toggle('open');
+  header.classList.toggle('open', open);
+}
+
+/* ============================================================
+   OUTPUT
+============================================================ */
+function omit(obj, keys) {
+  var o = {};
+  Object.keys(obj).forEach(function(k){ if (keys.indexOf(k) < 0) o[k] = obj[k]; });
+  return o;
+}
+function updateOutput() {
+  var extras = {};
+  EXTRAS.forEach(function(el) { extras[el.id] = omit(el, ['preview']); });
+  var av = EL.avatar;
+  var avatarCfg = {
+    shape: av.shape || 'circle',
+    circle: { centerX: av.cx, centerY: av.cy, radius: av.r }
+  };
+  if (av.shape === 'rounded') avatarCfg.borderRadius = av.borderRadius || 40;
+  if (av.shape === 'bevel') {
+    avatarCfg.bevelCorners = {
+      topLeft:     (av.bevelCorners && av.bevelCorners.topLeft)     || 0,
+      topRight:    (av.bevelCorners && av.bevelCorners.topRight)    || 0,
+      bottomRight: (av.bevelCorners && av.bevelCorners.bottomRight) || 0,
+      bottomLeft:  (av.bevelCorners && av.bevelCorners.bottomLeft)  || 0
+    };
+  }
+  var cfg = {
+    background: { url: document.getElementById('bg-url').value || 'YOUR_BG_URL', width: BG.w, height: BG.h },
+    avatar: avatarCfg,
+    message: omit(EL.message, ['preview']),
+    name:    omit(EL.name,    ['preview']),
+    role:    omit(EL.role,    ['preview']),
+    extras:  extras
+  };
+  document.getElementById('config-output').value = 'var CONFIG = ' + JSON.stringify(cfg, null, 2) + ';';
+}
+function copyConfig() {
+  var ta = document.getElementById('config-output'); ta.select(); document.execCommand('copy');
+  var btn = document.getElementById('copy-btn');
+  btn.textContent = '✓ Đã copy!'; btn.classList.add('copied');
+  setTimeout(function(){ btn.textContent = 'Copy CONFIG'; btn.classList.remove('copied'); }, 1800);
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+buildFixedPanel('body-message', 'message');
+buildFixedPanel('body-name',    'name');
+buildFixedPanel('body-role',    'role');
+
+// Load Imperial Script ngay khi khởi động
+loadGoogleFont('Imperial Script').then(function(){ redraw(); });
+
+applyZoom(0.45);
+scheduleBgUrl();
+setTimeout(redraw, 1200);
+</script>
+</body>
+</html>
